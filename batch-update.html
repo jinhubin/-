@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>批量更新样品结果</title>
+    <link rel="preconnect" href="https://at.alicdn.com">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #f5f7fa 0%, #e5e8ed 100%);
+            color: #1d1d1f;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 375px;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 100px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 375px) {
+            .app-container {
+                max-width: 100%;
+            }
+            body {
+                background: #f5f7fa;
+            }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding-top: max(12px, env(safe-area-inset-top));
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007AFF;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:active {
+            background-color: rgba(0, 122, 255, 0.1);
+        }
+
+        .back-btn .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1d1d1f;
+            letter-spacing: -0.41px;
+        }
+
+        .header-right {
+            width: 44px;
+        }
+
+        .content {
+            padding: 16px;
+        }
+
+        .section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+            letter-spacing: -0.24px;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: #6e6e73;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-btn {
+            flex: 1;
+            padding: 14px;
+            border: 1.5px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            background-color: #fff;
+            color: #1d1d1f;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .result-btn.active {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: #fff;
+            border-color: #007AFF;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+
+        .result-btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-btn .icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .sample-list {
+            margin-top: 16px;
+        }
+
+        .sample-item {
+            padding: 12px;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sample-item:last-child {
+            border-bottom: none;
+        }
+
+        .sample-info {
+            flex: 1;
+        }
+
+        .sample-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #1d1d1f;
+            margin-bottom: 4px;
+        }
+
+        .sample-code {
+            font-size: 13px;
+            color: #8e8e93;
+        }
+
+        .sample-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .status-selected {
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            color: #007AFF;
+            border: 0.5px solid rgba(0, 122, 255, 0.2);
+        }
+
+        .status-unselected {
+            background: #f5f7fa;
+            color: #8e8e93;
+        }
+
+        .select-all-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #f5f7fa;
+            color: #007AFF;
+            border: 1px solid #e5e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .select-all-btn:active {
+            background-color: rgba(0, 122, 255, 0.1);
+            transform: scale(0.98);
+        }
+
+        .submit-btn {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 375px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: #fff;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 10;
+            padding-bottom: max(16px, env(safe-area-inset-bottom) + 8px);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .submit-btn:disabled {
+            background: #e5e8ed;
+            color: #8e8e93;
+            box-shadow: none;
+        }
+
+        .submit-btn:active:not(:disabled) {
+            background: linear-gradient(135deg, #0051D5 0%, #003d9e 100%);
+        }
+
+        .icon {
+            display: inline-block;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <div class="header-title">批量更新样品结果</div>
+            <div class="header-right"></div>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="section-title">选择结果</div>
+                <div class="info-text">
+                    选择要应用到所有选中样品的结果
+                </div>
+                <div class="result-buttons">
+                    <button class="result-btn active" onclick="selectResult(this, 'pass')">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        合格
+                    </button>
+                    <button class="result-btn" onclick="selectResult(this, 'fail')">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        不合格
+                    </button>
+                    <button class="result-btn" onclick="selectResult(this, 'undetermined')">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        不判定
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">样品列表</div>
+                <button class="select-all-btn" onclick="toggleSelectAll()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 6px;">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span id="selectAllText">全选</span>
+                </button>
+                <div class="sample-list" id="sampleList">
+                    <!-- 样品列表将由JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitBatchUpdate()" disabled>
+            更新选中样品 (0)
+        </button>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const consignmentNo = urlParams.get('no') || '';
+        
+        let selectedResult = 'pass';
+        let selectedSamples = new Set();
+        let allSamples = [
+            { id: '1', name: '座垫样品-001', code: 'YD251101011-001' },
+            { id: '2', name: '座垫样品-002', code: 'YD251101011-002' },
+            { id: '3', name: '座垫样品-003', code: 'YD251101011-003' },
+            { id: '4', name: '座垫样品-004', code: 'YD251101011-004' },
+            { id: '5', name: '座垫样品-005', code: 'YD251101011-005' }
+        ];
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function selectResult(btn, type) {
+            document.querySelectorAll('.result-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            selectedResult = type;
+        }
+
+        function toggleSelectAll() {
+            if (selectedSamples.size === allSamples.length) {
+                selectedSamples.clear();
+            } else {
+                allSamples.forEach(sample => selectedSamples.add(sample.id));
+            }
+            renderSamples();
+            updateSubmitButton();
+        }
+
+        function toggleSample(sampleId) {
+            if (selectedSamples.has(sampleId)) {
+                selectedSamples.delete(sampleId);
+            } else {
+                selectedSamples.add(sampleId);
+            }
+            renderSamples();
+            updateSubmitButton();
+        }
+
+        function renderSamples() {
+            const list = document.getElementById('sampleList');
+            const selectAllText = document.getElementById('selectAllText');
+            
+            list.innerHTML = allSamples.map(sample => {
+                const isSelected = selectedSamples.has(sample.id);
+                return `
+                    <div class="sample-item" onclick="toggleSample('${sample.id}')">
+                        <div class="sample-info">
+                            <div class="sample-name">${sample.name}</div>
+                            <div class="sample-code">${sample.code}</div>
+                        </div>
+                        <div class="sample-status ${isSelected ? 'status-selected' : 'status-unselected'}">
+                            ${isSelected ? '已选' : '未选'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            selectAllText.textContent = selectedSamples.size === allSamples.length ? '取消全选' : '全选';
+        }
+
+        function updateSubmitButton() {
+            const btn = document.getElementById('submitBtn');
+            const count = selectedSamples.size;
+            btn.disabled = count === 0;
+            btn.textContent = `更新选中样品 (${count})`;
+        }
+
+        function submitBatchUpdate() {
+            if (selectedSamples.size === 0) {
+                showToast('请至少选择一个样品');
+                return;
+            }
+
+            const resultText = {
+                'pass': '合格',
+                'fail': '不合格',
+                'undetermined': '不判定'
+            }[selectedResult];
+
+            if (confirm(`确定要将 ${selectedSamples.size} 个样品的结果更新为"${resultText}"吗？`)) {
+                showToast('批量更新成功');
+                setTimeout(() => {
+                    window.location.href = 'detail.html?no=' + consignmentNo;
+                }, 1500);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 12px;
+                font-size: 15px;
+                font-weight: 500;
+                z-index: 9999;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '1';
+            }, 10);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 1500);
+        }
+
+        // 初始化
+        renderSamples();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>检测详情</title>
+    <link rel="preconnect" href="https://at.alicdn.com">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #f5f7fa 0%, #e5e8ed 100%);
+            color: #1d1d1f;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 375px;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 100px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 375px) {
+            .app-container {
+                max-width: 100%;
+            }
+            body {
+                background: #f5f7fa;
+            }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding-top: max(12px, env(safe-area-inset-top));
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007AFF;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:active {
+            background-color: rgba(0, 122, 255, 0.1);
+        }
+
+        .back-btn .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1d1d1f;
+            letter-spacing: -0.41px;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+
+        .save-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 1px 4px rgba(0, 122, 255, 0.2);
+        }
+
+        .content {
+            padding: 16px;
+        }
+
+        .section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+            letter-spacing: -0.24px;
+        }
+
+        .test-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 16px;
+            line-height: 1.4;
+            letter-spacing: -0.32px;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            min-width: 120px;
+            width: auto;
+            font-size: 14px;
+            color: #8e8e93;
+            flex-shrink: 0;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        .detail-value {
+            flex: 1;
+            font-size: 14px;
+            color: #1d1d1f;
+            text-align: right;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .scan-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+
+        .scan-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 1px 4px rgba(0, 122, 255, 0.2);
+        }
+
+        .scan-btn .icon {
+            width: 18px;
+            height: 18px;
+            color: #fff;
+        }
+
+        .method-text {
+            font-size: 14px;
+            color: #6e6e73;
+            line-height: 1.6;
+            padding: 8px 0;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .auto-create-link {
+            width: 100%;
+            padding: 14px;
+            background-color: #fff;
+            color: #007AFF;
+            border: 1.5px solid #007AFF;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .auto-create-link:active {
+            background-color: rgba(0, 122, 255, 0.1);
+            transform: scale(0.98);
+        }
+
+        .auto-create-link .icon {
+            width: 18px;
+            height: 18px;
+            color: #007AFF;
+        }
+
+        .batch-update-link {
+            font-size: 12px;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .batch-update-link:active {
+            background-color: rgba(0, 122, 255, 0.1);
+        }
+
+        .batch-update-link .icon {
+            width: 12px;
+            height: 12px;
+        }
+
+        .result-info {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #6e6e73;
+            line-height: 1.6;
+            border: 0.5px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .result-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            background-color: #fff;
+            color: #1d1d1f;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .result-btn.active {
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: #fff;
+            border-color: #007AFF;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+
+        .result-btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-btn .icon {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .photo-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #fff;
+            color: #007AFF;
+            border: 1.5px solid #007AFF;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .photo-btn:active {
+            background-color: rgba(0, 122, 255, 0.1);
+            transform: scale(0.98);
+        }
+
+        .photo-btn .icon {
+            width: 20px;
+            height: 20px;
+            color: #007AFF;
+        }
+
+        .submit-btn {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 375px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+            color: #fff;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 10;
+            padding-bottom: max(16px, env(safe-area-inset-bottom) + 8px);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .submit-btn:active {
+            background: linear-gradient(135deg, #0051D5 0%, #003d9e 100%);
+        }
+
+        .icon {
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+
+        /* 设备信息样式 */
+        .equipment-info {
+            display: none;
+        }
+
+        .equipment-info.show {
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .equipment-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            border-radius: 10px;
+            padding: 16px;
+            border: 0.5px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .equipment-card-item {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .equipment-card-item:last-child {
+            border-bottom: none;
+        }
+
+        .equipment-card-label {
+            min-width: 100px;
+            font-size: 14px;
+            color: #8e8e93;
+            flex-shrink: 0;
+        }
+
+        .equipment-card-value {
+            flex: 1;
+            font-size: 14px;
+            color: #1d1d1f;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .device-code-link {
+            color: #007AFF;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .device-code-link:active {
+            opacity: 0.7;
+        }
+
+        .occupied-info {
+            background: linear-gradient(135deg, #FFF4E6 0%, #FFE8CC 100%);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            border: 0.5px solid rgba(255, 140, 0, 0.2);
+            display: none;
+        }
+
+        .occupied-info.show {
+            display: block;
+        }
+
+        .occupied-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #FF8C00;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .occupied-detail {
+            font-size: 13px;
+            color: #6e6e73;
+            line-height: 1.6;
+        }
+
+        .occupied-detail-item {
+            margin-top: 6px;
+        }
+
+        /* 测试结果卡片样式 */
+        .sample-results {
+            display: none;
+        }
+
+        .sample-results.show {
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 0.5px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .result-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .result-card-number {
+            font-size: 15px;
+            font-weight: 600;
+            color: #007AFF;
+        }
+
+        .result-card-judgment {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .judgment-pass {
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            color: #34C759;
+            border: 0.5px solid rgba(52, 199, 89, 0.2);
+        }
+
+        .judgment-fail {
+            background: linear-gradient(135deg, #FFF1F0 0%, #FFE7E5 100%);
+            color: #FF3B30;
+            border: 0.5px solid rgba(255, 59, 48, 0.2);
+        }
+
+        .judgment-undetermined {
+            background: #f5f7fa;
+            color: #8e8e93;
+            border: 0.5px solid rgba(142, 142, 147, 0.2);
+        }
+
+        .result-card-judgment-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .result-card-judgment-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            background-color: #fff;
+            color: #1d1d1f;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .result-card-judgment-btn.active.pass {
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            color: #34C759;
+            border-color: #34C759;
+        }
+
+        .result-card-judgment-btn.active.fail {
+            background: linear-gradient(135deg, #FFF1F0 0%, #FFE7E5 100%);
+            color: #FF3B30;
+            border-color: #FF3B30;
+        }
+
+        .result-card-judgment-btn.active.undetermined {
+            background: #f5f7fa;
+            color: #8e8e93;
+            border-color: #8e8e93;
+        }
+
+        .result-card-judgment-btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-card-judgment-btn .icon {
+            width: 14px;
+            height: 14px;
+        }
+
+
+        .result-card-item {
+            margin-bottom: 12px;
+        }
+
+        .result-card-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-card-label {
+            font-size: 13px;
+            color: #8e8e93;
+            margin-bottom: 6px;
+        }
+
+        .result-card-value {
+            font-size: 14px;
+            color: #1d1d1f;
+            line-height: 1.6;
+        }
+
+        .remarks-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            background-color: #ffffff;
+            border: 1px solid #e5e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1d1d1f;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .remarks-input:focus {
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .remarks-input::placeholder {
+            color: #8e8e93;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <div class="header-title">检测详情</div>
+            <button class="save-btn" onclick="saveData()">保存</button>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="test-title">座椅骨架与座垫底板拉脱力试验</div>
+                <div class="detail-row">
+                    <div class="detail-label">样品名称</div>
+                    <div class="detail-value">座垫(EV)</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">样品编号</div>
+                    <div class="detail-value" id="sampleNumber">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">检验类型</div>
+                    <div class="detail-value">临时</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">检测人</div>
+                    <div class="detail-value">潘亚军</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">计划开始</div>
+                    <div class="detail-value">2025-10-28</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">实际开始(设备首扫)</div>
+                    <div class="detail-value" id="actualStartTime">尚未开始</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">理论结束(只读)</div>
+                    <div class="detail-value">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">实际结束(设备再扫)</div>
+                    <div class="detail-value">-</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">执行时长(分钟)</div>
+                    <div class="detail-value">-</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">测试设备</div>
+                <div id="equipmentInfo" class="equipment-info">
+                    <div class="equipment-card" id="equipmentCard">
+                        <!-- 动态生成 -->
+                    </div>
+                    <div id="occupiedInfo" class="occupied-info">
+                        <div class="occupied-title">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            设备占用中
+                        </div>
+                        <div class="occupied-detail" id="occupiedDetail">
+                            <!-- 动态生成占用信息 -->
+                        </div>
+                    </div>
+                </div>
+                <button class="scan-btn" id="scanDeviceBtn" onclick="scanDevice()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                    </svg>
+                    <span>扫描设备</span>
+                </button>
+            </div>
+
+            <div class="section">
+                <div class="section-title">测试方法</div>
+                <div class="method-text">
+                    将座垫骨架固定在专用工装上，用万能拉压试验机测试拉脱力，直至钢构拉脱为止。
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="result-header">
+                    <div class="section-title" style="margin: 0; padding: 0; border: none;">测试结果</div>
+                    <div class="batch-update-link" onclick="batchUpdateResults()">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                        </svg>
+                        批量更新样品结果
+                    </div>
+                </div>
+                <div style="margin-top: 16px; margin-bottom: 16px;">
+                    <div class="auto-create-link" onclick="scanSample()">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        扫描样品开始测试
+                    </div>
+                </div>
+                <div id="sampleResults" class="sample-results">
+                    <div id="resultCardsContainer">
+                        <!-- 动态生成结果卡片 -->
+                    </div>
+                </div>
+                <div class="result-info" style="margin-top: 16px;">
+                    <div style="margin-bottom: 12px; font-size: 14px; color: #1d1d1f; font-weight: 500;">任务项最终判定(人工选择)</div>
+                    <div class="result-buttons">
+                        <button class="result-btn active" onclick="selectResult(this, 'pass')">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            合格
+                        </button>
+                        <button class="result-btn" onclick="selectResult(this, 'fail')">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                            不合格
+                        </button>
+                        <button class="result-btn" onclick="selectResult(this, 'undetermined')">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            不判定
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">过程照片</div>
+                <button class="photo-btn" onclick="addPhoto()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>添加照片</span>
+                </button>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="submitReport()">提交检测报告</button>
+    </div>
+
+    <script>
+        // 获取URL参数
+        const urlParams = new URLSearchParams(window.location.search);
+        const consignmentNo = urlParams.get('no') || '';
+        const scannedDevice = urlParams.get('device') || '';
+        const scannedSample = urlParams.get('sample') || '';
+
+        // 存储当前设备信息
+        let currentDevice = null;
+        let currentSample = null;
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function saveData() {
+            showToast('已保存');
+        }
+
+        function scanDevice() {
+            window.location.href = 'scan.html?type=device&no=' + consignmentNo;
+        }
+
+        function scanSample() {
+            if (!currentDevice) {
+                showToast('请先扫描设备');
+                return;
+            }
+            window.location.href = 'scan.html?type=sample&no=' + consignmentNo;
+        }
+
+        function batchUpdateResults() {
+            window.location.href = 'batch-update.html?no=' + consignmentNo;
+        }
+
+        function selectResult(btn, type) {
+            document.querySelectorAll('.result-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+        }
+
+        function selectSampleJudgment(index, type) {
+            if (currentSample && currentSample.results[index]) {
+                currentSample.results[index].judgmentType = type;
+                currentSample.results[index].resultJudgment = type === 'pass' ? '合格' : 
+                                                             type === 'fail' ? '不合格' : '不判定';
+                
+                // 更新UI
+                const card = document.querySelectorAll('.result-card')[index];
+                if (card) {
+                    const buttons = card.querySelectorAll('.result-card-judgment-btn');
+                    buttons.forEach(btn => {
+                        btn.classList.remove('active', 'pass', 'fail', 'undetermined');
+                    });
+                    
+                    const selectedBtn = card.querySelector(`.result-card-judgment-btn:nth-child(${type === 'pass' ? 1 : type === 'fail' ? 2 : 3})`);
+                    if (selectedBtn) {
+                        selectedBtn.classList.add('active', type);
+                    }
+                    
+                    // 更新头部标签
+                    const headerLabel = card.querySelector('.result-card-judgment');
+                    headerLabel.className = 'result-card-judgment ' + (type === 'pass' ? 'judgment-pass' : 
+                                                                      type === 'fail' ? 'judgment-fail' : 'judgment-undetermined');
+                    headerLabel.textContent = currentSample.results[index].resultJudgment;
+                }
+                
+                console.log('更新样品判定:', currentSample.results[index]);
+            }
+        }
+
+        function updateRemarks(textarea, index) {
+            if (currentSample && currentSample.results[index]) {
+                currentSample.results[index].remarks = textarea.value;
+                // 这里可以添加保存到服务器的逻辑
+                console.log('更新备注:', currentSample.results[index]);
+            }
+        }
+
+
+        function addPhoto() {
+            alert('添加照片');
+        }
+
+        function submitReport() {
+            if (confirm('确定要提交检测报告吗？')) {
+                showToast('检测报告已提交');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 12px;
+                font-size: 15px;
+                font-weight: 500;
+                z-index: 9999;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '1';
+            }, 10);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 1500);
+        }
+
+        // 渲染设备信息
+        function renderDevice(deviceCode) {
+            // 模拟设备数据
+            const deviceData = {
+                code: deviceCode || 'JCZX-E059',
+                name: '微机控制电子万能试验机(300kN)',
+                calibrationNumber: 'JCZX-E059',
+                calibrationExpiry: '2026-05-08',
+                status: 'available', // available 或 occupied
+                occupiedBy: {
+                    consignmentNo: 'YD251101013',
+                    detector: '李四',
+                    testName: '座椅骨架与座垫底板拉脱力试验',
+                    startTime: '2025-10-28 10:30:00'
+                }
+            };
+
+            currentDevice = deviceData;
+
+            const equipmentInfo = document.getElementById('equipmentInfo');
+            const scanDeviceBtn = document.getElementById('scanDeviceBtn');
+            const equipmentCard = document.getElementById('equipmentCard');
+            const occupiedInfo = document.getElementById('occupiedInfo');
+            const occupiedDetail = document.getElementById('occupiedDetail');
+
+            equipmentCard.innerHTML = `
+                <div class="equipment-card-item">
+                    <div class="equipment-card-label">设备名称</div>
+                    <div class="equipment-card-value">${deviceData.name}</div>
+                </div>
+                <div class="equipment-card-item">
+                    <div class="equipment-card-label">设备编号</div>
+                    <div class="equipment-card-value">
+                        <a href="device-history.html?code=${deviceData.code}" class="device-code-link">${deviceData.code}</a>
+                    </div>
+                </div>
+                <div class="equipment-card-item">
+                    <div class="equipment-card-label">计量编号</div>
+                    <div class="equipment-card-value">${deviceData.calibrationNumber}</div>
+                </div>
+                <div class="equipment-card-item">
+                    <div class="equipment-card-label">计量有效期</div>
+                    <div class="equipment-card-value">${deviceData.calibrationExpiry}</div>
+                </div>
+            `;
+
+            if (deviceData.status === 'occupied') {
+                occupiedInfo.classList.add('show');
+                occupiedDetail.innerHTML = `
+                    <div class="occupied-detail-item"><strong>委托单号:</strong> ${deviceData.occupiedBy.consignmentNo}</div>
+                    <div class="occupied-detail-item"><strong>检测人:</strong> ${deviceData.occupiedBy.detector}</div>
+                    <div class="occupied-detail-item"><strong>检测项目:</strong> ${deviceData.occupiedBy.testName}</div>
+                    <div class="occupied-detail-item"><strong>开始时间:</strong> ${deviceData.occupiedBy.startTime}</div>
+                `;
+            } else {
+                occupiedInfo.classList.remove('show');
+            }
+
+            equipmentInfo.classList.add('show');
+            scanDeviceBtn.textContent = '重新扫描设备';
+        }
+
+        // 渲染样品测试结果
+        function renderSampleResults(sampleCode) {
+            // 模拟样品数据
+            const sampleData = {
+                code: sampleCode || 'YD251103011-01',
+                results: [
+                    {
+                        sampleNumber: sampleCode || 'YD251103011-01',
+                        judgmentRequirement: '主支架不得出现断裂、损坏现象;主支架试验施加力应≥2.3kN。',
+                        detectionResult: '变形量20mm时,最大力值为4.5kN,无破损、断裂现象。',
+                        resultJudgment: '合格',
+                        judgmentType: 'pass',
+                        remarks: ''
+                    },
+                    {
+                        sampleNumber: 'YD251103011-02',
+                        judgmentRequirement: '主支架不得出现断裂、损坏现象;主支架试验施加力应≥2.3kN。',
+                        detectionResult: '变形量20mm时,最大力值为4.2kN,无破损、断裂现象。',
+                        resultJudgment: '合格',
+                        judgmentType: 'pass',
+                        remarks: ''
+                    }
+                ]
+            };
+
+            currentSample = sampleData;
+
+            const sampleNumberEl = document.getElementById('sampleNumber');
+            const actualStartTimeEl = document.getElementById('actualStartTime');
+            const sampleResults = document.getElementById('sampleResults');
+            const resultCardsContainer = document.getElementById('resultCardsContainer');
+
+            sampleNumberEl.textContent = sampleData.code;
+            actualStartTimeEl.textContent = new Date().toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            resultCardsContainer.innerHTML = sampleData.results.map((result, index) => {
+                const judgmentType = result.judgmentType || 'undetermined';
+                const judgmentClass = judgmentType === 'pass' ? 'judgment-pass' : 
+                                    judgmentType === 'fail' ? 'judgment-fail' : 'judgment-undetermined';
+                const judgmentText = judgmentType === 'pass' ? '合格' : 
+                                   judgmentType === 'fail' ? '不合格' : '不判定';
+                
+                return `
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <div class="result-card-number">样品 ${index + 1}: ${result.sampleNumber}</div>
+                            <div class="result-card-judgment ${judgmentClass}">${judgmentText}</div>
+                        </div>
+                        <div class="result-card-item">
+                            <div class="result-card-label">判定要求</div>
+                            <div class="result-card-value">${result.judgmentRequirement}</div>
+                        </div>
+                        <div class="result-card-item">
+                            <div class="result-card-label">检测结果</div>
+                            <div class="result-card-value">${result.detectionResult}</div>
+                        </div>
+                        <div class="result-card-item">
+                            <div class="result-card-label">结果判定</div>
+                            <div class="result-card-judgment-buttons">
+                                <button class="result-card-judgment-btn ${judgmentType === 'pass' ? 'active pass' : ''}" 
+                                        onclick="selectSampleJudgment(${index}, 'pass')">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    合格
+                                </button>
+                                <button class="result-card-judgment-btn ${judgmentType === 'fail' ? 'active fail' : ''}" 
+                                        onclick="selectSampleJudgment(${index}, 'fail')">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                    不合格
+                                </button>
+                                <button class="result-card-judgment-btn ${judgmentType === 'undetermined' ? 'active undetermined' : ''}" 
+                                        onclick="selectSampleJudgment(${index}, 'undetermined')">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    不判定
+                                </button>
+                            </div>
+                        </div>
+                        <div class="result-card-item">
+                            <div class="result-card-label">备注</div>
+                            <textarea 
+                                class="remarks-input" 
+                                placeholder="请输入备注信息（选填）"
+                                data-sample-index="${index}"
+                                oninput="updateRemarks(this, ${index})"
+                                onblur="updateRemarks(this, ${index})"
+                            >${result.remarks || ''}</textarea>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            sampleResults.classList.add('show');
+        }
+
+        // 初始化
+        if (scannedDevice) {
+            renderDevice(scannedDevice);
+        }
+
+        if (scannedSample) {
+            renderSampleResults(scannedSample);
+        }
+    </script>
+</body>
+</html>
